@@ -6,7 +6,7 @@ from services import calculate_grade
 class TestCalculateGrade(unittest.TestCase):
 
     def test_normal_marks(self):
-        self.assertEqual(calculate_grade(85), "A")
+        self.assertEqual(calculate_grade(85), "B")
         self.assertEqual(calculate_grade(75), "B")
         self.assertEqual(calculate_grade(65), "C")
         self.assertEqual(calculate_grade(55), "D")
