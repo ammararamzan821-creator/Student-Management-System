@@ -33,3 +33,9 @@ def create_student(name: str, mark: float) -> dict:
     NEXT_STUDENT_ID += 1
 
     return student
+def get_student_by_id(student_id: int) -> dict | None:
+    """Find a student using their ID."""
+    for student in STUDENTS:
+        if student["id"] == student_id:
+            return student
+    return None
