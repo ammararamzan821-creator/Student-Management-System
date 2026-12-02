@@ -1,14 +1,22 @@
 
+import asyncio
 from flask import Flask, request, jsonify, render_template
+
 from services import (
     get_all_students,
     create_student,
     update_student,
-    delete_student
+    delete_student,
+    run_sequential,
+    run_threaded,
+    run_asyncio
 )
+
 from constants import INVALID_INPUT_MESSAGE
 
 app = Flask(__name__)
+
+
 @app.route('/')
 def home():
     return render_template('index.html')
@@ -16,7 +24,7 @@ def home():
 
 @app.route('/students', methods=['GET'])
 def get_students():
-    """Return all students."""
+    """Return all student records."""
     return jsonify(get_all_students()), 200
 
 
@@ -67,6 +75,33 @@ def remove_student(student_id):
         return jsonify({"error": "Student not found"}), 404
 
     return jsonify({"message": "Student deleted successfully"}), 200
+
+
+@app.route('/process', methods=['GET'])
+def process_jobs():
+    """Process four independent jobs using different modes."""
+
+    mode = request.args.get('mode', 'sequential').lower()
+
+    if mode == 'sequential':
+        results, elapsed_time = run_sequential()
+
+    elif mode == 'threaded':
+        results, elapsed_time = run_threaded()
+
+    elif mode == 'asyncio':
+        results, elapsed_time = asyncio.run(run_asyncio())
+
+    else:
+        return jsonify({
+            "error": "Invalid mode. Use sequential, threaded, or asyncio."
+        }), 400
+
+    return jsonify({
+        "mode": mode,
+        "results": results,
+        "elapsed_time_seconds": round(elapsed_time, 2)
+    }), 200
 
 
 if __name__ == '__main__':

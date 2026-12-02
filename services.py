@@ -95,3 +95,103 @@ def calculate_grade(mark: float) -> str:
         return "D"
     else:
         return "F"
+
+    
+import time
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+
+
+SAMPLE_STUDENT = {
+    "id": 1,
+    "name": "Ali",
+    "mark": 85
+}
+
+
+def save_sample_record():
+    time.sleep(2)
+    return f"Student record saved: {SAMPLE_STUDENT}"
+
+
+def calculate_sample_grade():
+    time.sleep(2)
+    grade = calculate_grade(SAMPLE_STUDENT["mark"])
+    return f"Student grade calculated: {grade}"
+
+
+def prepare_sample_report():
+    time.sleep(2)
+    return f"Student report prepared for: {SAMPLE_STUDENT['name']}"
+
+
+def send_sample_notification():
+    time.sleep(2)
+    return f"Notification prepared for: {SAMPLE_STUDENT['name']}"
+
+
+def run_sequential():
+    start_time = time.perf_counter()
+
+    results = [
+        save_sample_record(),
+        calculate_sample_grade(),
+        prepare_sample_report(),
+        send_sample_notification()
+    ]
+
+    elapsed_time = time.perf_counter() - start_time
+    return results, elapsed_time
+
+
+def run_threaded():
+    start_time = time.perf_counter()
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = [
+            executor.submit(save_sample_record),
+            executor.submit(calculate_sample_grade),
+            executor.submit(prepare_sample_report),
+            executor.submit(send_sample_notification)
+        ]
+
+        results = [future.result() for future in futures]
+
+    elapsed_time = time.perf_counter() - start_time
+    return results, elapsed_time
+
+
+async def async_save_sample_record():
+    await asyncio.sleep(2)
+    return f"Student record saved: {SAMPLE_STUDENT}"
+
+
+async def async_calculate_sample_grade():
+    await asyncio.sleep(2)
+    grade = calculate_grade(SAMPLE_STUDENT["mark"])
+    return f"Student grade calculated: {grade}"
+
+
+async def async_prepare_sample_report():
+    await asyncio.sleep(2)
+    return f"Student report prepared for: {SAMPLE_STUDENT['name']}"
+
+
+async def async_send_sample_notification():
+    await asyncio.sleep(2)
+    return f"Notification prepared for: {SAMPLE_STUDENT['name']}"
+
+
+async def run_asyncio():
+    start_time = time.perf_counter()
+
+    results = await asyncio.gather(
+        async_save_sample_record(),
+        async_calculate_sample_grade(),
+        async_prepare_sample_report(),
+        async_send_sample_notification()
+    )
+
+    elapsed_time = time.perf_counter() - start_time
+    return results, elapsed_time
+
